@@ -1,0 +1,25 @@
+% SPDX-License-Identifier: AGPL-3.0-or-later
+\DocumentMetadata{lang=en, pdfstandard=ua-2, tagging=on}
+\documentclass[mode=long,lang=en]{apa7x}
+
+% Preamble: title page data.
+\title{VideoPlayer: An HDR10 Video Player for Android Built on Vulkan}
+\author{nava}
+\affiliation{minervarr}
+\documenttype{User and Developer Manual}
+\submissionnote{Version 0.1.0}
+\duedate{2026-12-19}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+VideoPlayer is an Android application that plays one kind of file and plays it correctly: HEVC Main10 video in a Matroska container, with HDR10 colour (ST~2084 PQ transfer, BT.2020 primaries) and FLAC audio. This manual explains what the player does, how to install it from the Arch Linux package with one command, how the code is organized (a portable container and clock core tested on Linux, a Vulkan interface built on the vk\_canvas framework, and the Android codec layer), how to build and test it, and what changed in the migration of 2026-12-19 to the refactored framework (separate font engine, explicit library targets, vsync-paced render on demand).
+\end{abstract}
+\tableofcontents
+
+\include{chapters/01-overview}
+\include{chapters/02-install}
+\include{chapters/03-architecture}
+\include{chapters/04-build}
+\include{chapters/05-changelog}
+\end{document}

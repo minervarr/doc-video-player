@@ -1,0 +1,15 @@
+\chapter{Architecture}
+\section{Layers}
+\begin{description}
+  \item[\texttt{core/}] Pure C++17 without any operating-system, Vulkan or canvas header: the Matroska reader, the demultiplexer, the presentation clock (integer microseconds, audio master) and the player state machine. Tested on Linux.
+  \item[\texttt{gui/}] The window (\texttt{PlayerWindow}) and the hand-over of decoded frames to the renderer (\texttt{VideoLayer}). It reaches the system only through the application shell \texttt{Host}, so it also builds for a Wayland desktop (without a decoder).
+  \item[\texttt{platform/android/}] The only place where \texttt{AMediaCodec}, \texttt{AHardwareBuffer} and JNI appear: the HEVC decoder, the HDR metadata and FLAC output.
+  \item[\texttt{android/}] The Gradle project and the native entry point.
+  \item[\texttt{framework/}] Submodules: \texttt{vk\_canvas} (renderer, text, widgets and \texttt{app\_shell}), \texttt{vulkan\_font\_engine} (fonts; a sibling of vk\_canvas since 2026-12-19) and \texttt{audio\_engine}.
+\end{description}
+\section{Colour path}
+The sampler of the imported hardware buffer converts Y'CbCr to RGB; its model, range and chroma siting come from the container and are set with \texttt{vce::vk::setExternalColour}. The fragment shader \texttt{composite\_frag}, now part of vk\_canvas, applies the transfer function and tone mapping to the panel peak.
+\section{Text}
+The player shows no text today, so it loads no font. When text is added it must use the \emph{Sharp} path: open a \texttt{RasterFont} through the \texttt{VfeAssets} adapter, call \texttt{TextCanvas::of(canvas).useTextAtlas()} and upload with \texttt{vce::uploadTextAtlas}. Glyphs of new sizes are baked automatically by \texttt{draw()}.
+\section{Render on demand}
+The loop of \texttt{PlayerWindow::run()} owns a \texttt{FrameScheduler}. It calls \texttt{Host::pump(frames.haveWork())}, which blocks without a timeout when nothing is owed, and feeds \texttt{Host::takeFrameRequest()} into the scheduler. A frame is owed after input, a window event, a pause or resume, a new surface, a decoded frame arriving while the clock is stopped (the decoder thread calls \texttt{Host::requestFrame()}) and the end of the stream. While the video plays, or the buffer fills, every frame asks for the next one (\texttt{endFrame(true)}); the swap chain presents with FIFO, so this is one frame per display refresh. When paused the loop draws the held frame once and then sleeps. A glyph bake reported by \texttt{Renderer::takeTextAtlasBaked()} schedules one extra frame.

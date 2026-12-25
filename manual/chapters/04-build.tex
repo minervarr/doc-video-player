@@ -1,0 +1,20 @@
+\chapter{Build and test}
+\section{Linux: core}
+\begin{verbatim}
+git submodule update --init --recursive
+cmake -S . -B build-rel -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-rel
+ctest --test-dir build-rel
+\end{verbatim}
+The default Linux build compiles only the \texttt{video\_core} library (nine build steps). In Debug the container and clock tests are built and run. The Release build has no registered tests.
+\section{Linux: desktop player (optional)}
+\begin{verbatim}
+cmake -S . -B build-desk -G Ninja -DCMAKE_BUILD_TYPE=Release -DVP_BUILD_DESKTOP=ON
+cmake --build build-desk
+\end{verbatim}
+This needs the Wayland and Vulkan development files and \texttt{slangc}. The desktop player opens a window and parses files but has no decoder yet. The shaders are written beside the binary (\texttt{gui/assets/shaders}).
+\section{Android}
+\begin{verbatim}
+cd android && sh gradlew assembleDebug --no-daemon
+\end{verbatim}
+\texttt{android/CMakeLists.txt} sets \texttt{FONT\_ENGINE\_DIR} to \texttt{framework/vulkan\_font\_engine}, links \texttt{vk\_canvas\_engine}, \texttt{vk\_canvas\_text} and \texttt{vk\_canvas\_ui} explicitly, and compiles the shaders: composite, tiling, coverage, overlay, image and shape from \texttt{vk\_canvas/shaders\_src}, and only \texttt{msdf\_*} and \texttt{glyph\_*} from the font engine. Playback statistics are enabled with \texttt{-PVP\_STATS=1}.

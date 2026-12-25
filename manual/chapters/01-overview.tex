@@ -1,0 +1,12 @@
+\chapter{Overview}
+VideoPlayer plays high dynamic range video on an Android phone without FFmpeg. It is deliberately narrow.
+\begin{itemize}
+  \item \textbf{Container.} Matroska is parsed by the program itself (the \texttt{core/} library). The Android media extractor does not report the \emph{Colour} element of the file, which is the one piece of information this player exists to honour.
+  \item \textbf{Video.} The phone's own hardware HEVC decoder writes each frame into a hardware buffer. The frame is not sent to a surface, so the colour conversion is done by the player and not by the system compositor.
+  \item \textbf{Colour.} BT.2020 with the PQ curve is shown through an HDR10 swap chain when the display supports it; otherwise the same shader tone-maps to SDR.
+  \item \textbf{Audio.} FLAC is decoded by a libFLAC bundled with the audio engine and played through AAudio. Audio is the master clock of the playback.
+\end{itemize}
+\section{Using the player}
+Open a Matroska file from a file manager and choose VideoPlayer. The player fills a short buffer first and then starts by itself. Tap the screen, or press the space bar on a keyboard, to pause and to resume. The player pauses when the window goes to the background and does not restart by itself.
+\section{Power use}
+Frames are drawn only while the video plays or the buffer fills. While paused, and when no file is open, nothing is drawn and the application sleeps in the operating system until the user touches it. During playback each frame is paced by the display refresh (vertical synchronization), so the application never draws faster than the screen.

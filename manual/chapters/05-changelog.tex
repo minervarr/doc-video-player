@@ -1,0 +1,11 @@
+\chapter{Changelog}
+\section{2026-12-19: migration to the refactored framework}
+\begin{itemize}
+  \item \textbf{Submodules.} \texttt{vk\_canvas} moved from \texttt{6292ece} to \texttt{959e32f}. The font engine, formerly nested in vk\_canvas, is now its own submodule \texttt{framework/vulkan\_font\_engine} at \texttt{c7e514a} (with FreeType and msdfgen). \texttt{audio\_engine} is unchanged at \texttt{8b31489}.
+  \item \textbf{API.} \texttt{set\_external\_colour} became \texttt{vce::vk::setExternalColour} (header \texttt{renderer\_vk.hh}); the logging header is included as \texttt{vce\_log.hh} because \texttt{log.hh} now also exists in the font engine; \texttt{vk\_canvas\_core} was replaced by \texttt{vk\_canvas\_engine}, \texttt{vk\_canvas\_text} and \texttt{vk\_canvas\_ui}.
+  \item \textbf{Shaders.} \texttt{composite\_*}, \texttt{tiling} and \texttt{coverage} are compiled from vk\_canvas; the font engine keeps \texttt{msdf\_*} and \texttt{glyph\_*}.
+  \item \textbf{Render on demand.} The loop no longer draws on every iteration: it uses \texttt{FrameScheduler}, draws once when paused, requests frames from the decoder thread, and sleeps when idle. Playback stays paced by FIFO (vsync).
+  \item \textbf{Desktop player.} Its shader folder now matches the folder where the binary looks for assets, so it starts on Wayland.
+  \item \textbf{Package.} New \texttt{packaging/arch/PKGBUILD} (APKs and \texttt{videoplayer-install}).
+  \item \textbf{Result.} Linux Release build unchanged (core library only, no registered tests); the desktop player starts without errors and uses no CPU when idle.
+\end{itemize}
