@@ -17,14 +17,23 @@ HDR10 — ST 2084 PQ, BT.2020 — with FLAC audio.**
   depend on the handset.
 
 Built on two first-party repositories:
-[vk_canvas](https://github.com/minervarr/Vk_Canvas_Lb_LAW) (which includes
-[app_shell](framework/vk_canvas/app_shell)) and
-[audio_engine](https://github.com/minervarr/audio_engine).
+[vk_canvas](https://github.com/minervarr/src_VkCanvasLbLaw) (which includes
+`app_shell`) and
+[audio_engine](https://github.com/minervarr/src_AudioEngine).
+
+## Repository layout
+
+This project is split into three sibling repositories:
+`src_VideoPlayer` (source, build files, packaging, LICENSE), `doc_VideoPlayer`
+(this documentation) and `test_VideoPlayer` (tests, tools and the root
+`CMakeLists.txt` that builds and tests everything). The commands below that
+name `CMakeLists.txt`, `ctest` or `gradlew` run from those repositories, as
+described in the header of `CLAUDE.md`.
 
 ## Setup
 
 ```bash
-git submodule update --init --recursive
+git -C src_VideoPlayer submodule update --init --recursive
 ```
 
 ## Build
@@ -32,15 +41,15 @@ git submodule update --init --recursive
 ```bash
 # Desktop — the container reader and the clock, plus their tests.
 # No NDK, no GPU, no phone.
-cmake -B build/linux_debug -DCMAKE_BUILD_TYPE=Debug -G Ninja
+cmake -S test_VideoPlayer -B build/linux_debug -DCMAKE_BUILD_TYPE=Debug -G Ninja
 cmake --build build/linux_debug
 ctest --test-dir build/linux_debug --output-on-failure
 
 # Android — the app.
-cd android && ./gradlew assembleDebug
+cd src_VideoPlayer/android && ./gradlew assembleDebug
 ```
 
-`CLAUDE.md` documents the layout and the five rules the layout exists to enforce.
+`CLAUDE.md` (in `doc_VideoPlayer`) documents the layout and the five rules the layout exists to enforce.
 
 ## License
 
